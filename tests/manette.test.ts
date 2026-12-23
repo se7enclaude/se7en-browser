@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { voisin, type Rect } from '../src/shared/navigationSpatiale'
+import { FiltreManette, voisin, type Rect } from '../src/shared/navigationSpatiale'
 
 const r = (left: number, top: number, width = 40, height = 40): Rect => ({ left, top, width, height })
 const el = (nom: string): { nom: string } => ({ nom })
@@ -34,5 +34,18 @@ describe('navigation façon console (flèches, manette)', () => {
   it('ne bouge pas quand il n’y a rien dans la direction', () => {
     expect(voisin(r(120, 0), sauf(C), 'droite')).toBeNull()
     expect(voisin(r(0, 0), sauf(A), 'haut')).toBeNull()
+  })
+})
+
+describe('manette au retour du focus', () => {
+  it('ignore un bouton déjà tenu jusqu’à ce qu’il soit relâché', () => {
+    const f = new FiltreManette()
+    expect(f.utilisables([])).toEqual([])
+    expect(f.utilisables(['a'])).toEqual(['a'])
+    f.suspendre()
+    expect(f.utilisables(['a'])).toEqual([])
+    expect(f.utilisables(['a', 'bas'])).toEqual(['bas'])
+    expect(f.utilisables([])).toEqual([])
+    expect(f.utilisables(['a'])).toEqual(['a'])
   })
 })

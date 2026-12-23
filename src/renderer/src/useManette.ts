@@ -2,10 +2,11 @@
  * - flèches du clavier : passent d'un bouton à son voisin le plus proche dans la direction (quand le focus est
  *   sur un bouton, jamais dans un champ de saisie, un menu ou une liste qui gère déjà ses flèches) ;
  * - manette (API Gamepad, boutons standard) : croix / stick gauche = se déplacer, A = valider, B = retour (Échap),
- *   LB / RB = onglet précédent / suivant. La boucle ne tourne que pendant qu'une manette est branchée. */
+ *   LB / RB = onglet précédent / suivant. Seulement quand l'interface a le focus : une manette utilisée dans un jeu
+ *   (autre fenêtre, ou jeu ouvert dans une page web) ne doit rien cliquer ici. Sans focus, la boucle est arrêtée. */
 import { useEffect, useRef, useState } from 'react'
 import type { EtatOnglets } from '../../shared/onglets'
-import { voisin, type Direction } from '../../shared/navigationSpatiale'
+import { FiltreManette, voisin, type Direction } from '../../shared/navigationSpatiale'
 
 
 const FOCUSABLES = 'button:not(:disabled), a[href], input:not([type=hidden]):not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -43,12 +44,16 @@ function envoyerTouche(key: string): void {
   const cible = (document.activeElement as HTMLElement | null) ?? document.body
   const init = { key, code: key, bubbles: true, cancelable: true }
   cible.dispatchEvent(new KeyboardEvent('keydown', init))
-  window.dispatchEvent(new KeyboardEvent('keydown', init))
 }
 
 // boutons standard : 0 A, 1 B, 4 LB, 5 RB, 12-15 croix
 const BOUTONS: Record<number, string> = { 0: 'a', 1: 'b', 4: 'lb', 5: 'rb', 12: 'haut', 13: 'bas', 14: 'gauche', 15: 'droite' }
 
+function manettes(): Gamepad[] {
+  return navigator.getGamepads ? [...navigator.getGamepads()].filter((g): g is Gamepad => !!g) : []
+}
+
+/** Renvoie vrai quand la manette pilote l'interface (branchée, et l'interface a le focus). */
 export function useManette(etat: EtatOnglets): boolean {
   const etatRef = useRef(etat)
   etatRef.current = etat
@@ -69,6 +74,7 @@ export function useManette(etat: EtatOnglets): boolean {
   // manette
   useEffect(() => {
     let boucle = 0
+    const filtre = new FiltreManette()
     let avant: Record<string, boolean> = {}
     let repete = 0
     const ongletVoisin = (sens: 1 | -1): void => {
@@ -81,9 +87,9 @@ export function useManette(etat: EtatOnglets): boolean {
       window.se7en.onglets.activer(o.id)
     }
     const tour = (t: number): void => {
-      const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter((g): g is Gamepad => !!g) : []
-      if (!pads.length) {
-        boucle = 0
+      const pads = manettes()
+      if (!pads.length || !document.hasFocus()) {
+        suspendre()
         return
       }
       const maintenant: Record<string, boolean> = {}
@@ -95,7 +101,7 @@ export function useManette(etat: EtatOnglets): boolean {
         if (ay < -0.55) maintenant.haut = true
         if (ay > 0.55) maintenant.bas = true
       }
-      for (const nom of Object.keys(maintenant)) {
+      for (const nom of filtre.utilisables(Object.keys(maintenant))) {
         const nouveau = !avant[nom]
         const dir = nom === 'haut' || nom === 'bas' || nom === 'gauche' || nom === 'droite' ? (nom as Direction) : null
         // une direction maintenue se répète (comme une touche du clavier)
@@ -114,20 +120,32 @@ export function useManette(etat: EtatOnglets): boolean {
       avant = maintenant
       boucle = requestAnimationFrame(tour)
     }
+    /** Arrête d'écouter ; au retour, les boutons encore tenus ne comptent pas tant qu'ils n'ont pas été relâchés. */
+    const suspendre = (): void => {
+      cancelAnimationFrame(boucle)
+      boucle = 0
+      avant = {}
+      filtre.suspendre()
+      setBranchee(false)
+    }
     const demarrer = (): void => {
+      if (!manettes().length || !document.hasFocus()) return
       setBranchee(true)
       if (!boucle) boucle = requestAnimationFrame(tour)
     }
     const arreter = (): void => {
-      const reste = navigator.getGamepads ? [...navigator.getGamepads()].some(Boolean) : false
-      setBranchee(reste)
+      if (!manettes().length) suspendre()
     }
     window.addEventListener('gamepadconnected', demarrer)
     window.addEventListener('gamepaddisconnected', arreter)
-    if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) demarrer()
+    window.addEventListener('focus', demarrer)
+    window.addEventListener('blur', suspendre)
+    demarrer()
     return () => {
       window.removeEventListener('gamepadconnected', demarrer)
       window.removeEventListener('gamepaddisconnected', arreter)
+      window.removeEventListener('focus', demarrer)
+      window.removeEventListener('blur', suspendre)
       cancelAnimationFrame(boucle)
     }
   }, [])

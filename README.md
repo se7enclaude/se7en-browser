@@ -7,7 +7,8 @@ de points, éclairée par le bas dans la couleur de l'app (argent #C9CED8, ou la
 boutons « touches » en relief qui s'enfoncent, keycaps pour les raccourcis, focus qui grossit avec un liseré et un halo.
 Titres en Anton majuscules, interface en Manrope (polices embarquées). Thème sombre (la console), clair (version argent)
 ou auto. Les flèches du clavier passent d'un bouton à l'autre ; à la manette : croix / stick pour se déplacer,
-A valider, B retour, LB / RB onglet précédent / suivant. Jetons et composants : `src/renderer/src/theme/console.css`,
+A valider, B retour, LB / RB onglet précédent / suivant. La manette est ignorée quand l'interface n'a pas le focus
+(autre fenêtre devant, ou page web active). Jetons et composants : `src/renderer/src/theme/console.css`,
 posé sur `glass.css` (mise en page). Plus aucun flou d'arrière-plan sur le cadre : tout reste fluide.
 Il fait partie de la suite se7en et s'installe depuis **Seventh OS**.
 

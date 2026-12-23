@@ -35,3 +35,20 @@ export function voisin<T>(depart: Rect, candidats: { e: T; r: Rect }[], dir: Dir
   }
   return meilleur
 }
+
+/** Après une perte de focus, écarte les boutons déjà tenus au retour (appuyés dans un jeu) jusqu'à ce qu'ils soient relâchés. */
+export class FiltreManette {
+  private reprise = true
+  private retenus = new Set<string>()
+
+  suspendre(): void {
+    this.reprise = true
+  }
+
+  utilisables(appuyes: string[]): string[] {
+    if (this.reprise) this.retenus = new Set(appuyes)
+    else for (const b of this.retenus) if (!appuyes.includes(b)) this.retenus.delete(b)
+    this.reprise = false
+    return appuyes.filter((b) => !this.retenus.has(b))
+  }
+}
