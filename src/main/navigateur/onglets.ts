@@ -44,7 +44,7 @@ export interface OptionsGestionnaire {
   transition?: (t: Extract<CommandeUi, { type: 'transition-onglet' }>) => void
 }
 
-const RAYON_PAGE = 27 // rayon du cadre de page (28) moins le liseré
+const RAYON_PAGE = 17 // rayon du cadre de page (18, DA console) moins le liseré
 const MAX_FERMES = 25
 /** Fondu entre deux onglets (plus court quand on n'a pas d'image de l'onglet d'arrivée). */
 const DUREE_FONDU = 190

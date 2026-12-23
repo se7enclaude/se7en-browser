@@ -21,7 +21,7 @@ export function Accueil({ reglages, modifier }: { reglages: Reglages; modifier: 
               <span className="logo-7">7</span>
             </div>
             <h1>Bienvenue dans se7en Browser</h1>
-            <p className="discret">Un navigateur léger, en verre, avec une IA qui reste sur ton PC. Quelques choix et c'est parti.</p>
+            <p className="discret">Un navigateur léger, avec une IA qui reste sur ton PC. Quelques choix et c'est parti.</p>
             <button className="bouton-principal" onClick={() => setEtape(1)}>
               Commencer
             </button>

@@ -1,0 +1,910 @@
+/* se7en Browser : DA « console » commune aux apps Seventh OS (référence : Seventh OS 1.2.0, ui/os.css).
+ * Une coque graphite mate posée sur une nuit à trame de points, éclairée par le bas dans la couleur de l'app
+ * (argent #C9CED8, ou la « couleur de l'ambiance » choisie). Titres en Anton majuscules, corps en Manrope.
+ * Boutons « touches » en relief qui s'enfoncent, keycaps pour les raccourcis, focus qui grossit avec un liseré.
+ * Couche posée après glass.css : elle redéfinit les jetons, puis les composants visibles.
+ * Fluidité : plus aucun flou d'arrière-plan sur le cadre (surfaces mates), animations sur transform / opacity. */
+
+@font-face {
+  font-family: 'Anton';
+  font-weight: 400;
+  font-display: block;
+  src: url('./polices/Anton-Regular.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 200 800;
+  font-display: block;
+  src: url('./polices/Manrope-Variable.ttf') format('truetype');
+}
+
+/* ---------- Jetons communs ---------- */
+:root {
+  --acc: #c9ced8;
+  --acc-ink: #0b0c10;
+  --acc-soft: color-mix(in srgb, var(--acc) 22%, transparent);
+  --acc-glow: color-mix(in srgb, var(--acc) 55%, transparent);
+  --ok: #4be38f;
+  --warn: #ffc54d;
+  --danger: #ff5f57;
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --anim: 200ms var(--ease);
+  --ressort: var(--spring);
+
+  --rayon: 20px;
+  --rayon-petit: 10px;
+  --rayon-fenetre: 18px;
+  --pilule: 12px;
+  /* le cadre est mat : pas de flou (fluidité), les menus posés sur une page restent presque opaques */
+  --flou: none;
+  --flou-fort: none;
+  --flou-dessus: none;
+
+  --police: 'Manrope', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --police-titre: 'Anton', 'Bebas Neue', Impact, sans-serif;
+  font-family: var(--police);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-teinte='argent'] { --teinte: 201 206 216; }
+
+/* ---------- Clair : la console en version « argent » ---------- */
+:root {
+  --shell: #ffffff;
+  --shell-2: #f3f4f7;
+  --shell-3: #e7e9ee;
+  --line: rgb(16 18 24 / 0.08);
+  --line-2: rgb(16 18 24 / 0.14);
+  --cle-ombre: #b9bec9;
+  --texte: #14161b;
+  --texte-2: rgb(20 22 27 / 0.74);
+  --texte-discret: rgb(20 22 27 / 0.56);
+  --verre: var(--shell);
+  --verre-fort: var(--shell);
+  --verre-fin: rgb(16 18 24 / 0.035);
+  --verre-creux: #e9ebef;
+  --verre-bord: var(--line-2);
+  --verre-bord-ombre: transparent;
+  --lisere: linear-gradient(180deg, rgb(16 18 24 / 0.1), rgb(16 18 24 / 0.08));
+  --reflet: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --ombre: 0 1px 0 rgb(16 18 24 / 0.04), 0 10px 26px rgb(30 34 44 / 0.1);
+  --ombre-flottante: 0 22px 60px rgb(30 34 44 / 0.2), 0 4px 14px rgb(30 34 44 / 0.1);
+  --ombre-creux: inset 0 2px 5px rgb(16 18 24 / 0.08), inset 0 0 0 1px rgb(16 18 24 / 0.06);
+  --survol: rgb(16 18 24 / 0.05);
+  --accent: #2a2e38;
+  --accent-survol: #3a3f4b;
+  --sur-accent: #f3f4f7;
+  --acc-anneau: #2a2e38;
+  --ia: #a8823a;
+  --ia-lueur: 0 0 0 1px rgb(168 130 58 / 0.4), 0 0 20px rgb(168 130 58 / 0.22);
+  --focus: rgb(42 46 56 / 0.75);
+  --fond:
+    radial-gradient(70% 45% at 50% 110%, rgb(var(--teinte) / 0.45) 0%, transparent 70%),
+    radial-gradient(1px 1px at 1px 1px, rgb(16 18 24 / 0.07) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, #eceef2 0%, #e2e5ea 100%);
+  --fond-uni: #e6e8ec;
+  --verre-dessus: rgb(255 255 255 / 0.97);
+  --verre-dessus-reflet: none;
+  --texte-2-dessus: rgb(20 22 27 / 0.8);
+  --texte-discret-dessus: rgb(20 22 27 / 0.66);
+  --survol-dessus: rgb(16 18 24 / 0.06);
+  color-scheme: light;
+  color: var(--texte);
+}
+
+/* ---------- Sombre : nuit graphite (la console) ---------- */
+:root[data-theme='sombre'] {
+  --shell: #15171d;
+  --shell-2: #1c1f27;
+  --shell-3: #252934;
+  --line: rgb(255 255 255 / 0.07);
+  --line-2: rgb(255 255 255 / 0.13);
+  --cle-ombre: #0a0b0e;
+  --texte: #f3f4f7;
+  --texte-2: rgb(236 238 245 / 0.74);
+  --texte-discret: rgb(226 230 240 / 0.5);
+  --verre: var(--shell);
+  --verre-fort: var(--shell-2);
+  --verre-fin: rgb(255 255 255 / 0.03);
+  --verre-creux: #0e1015;
+  --verre-bord: var(--line-2);
+  --verre-bord-ombre: transparent;
+  --lisere: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  --reflet: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --ombre: 0 14px 34px rgb(0 0 0 / 0.45);
+  --ombre-flottante: 0 30px 80px rgb(0 0 0 / 0.65), 0 6px 18px rgb(0 0 0 / 0.4);
+  --ombre-creux: inset 0 2px 6px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --survol: rgb(255 255 255 / 0.05);
+  --accent: var(--acc);
+  --accent-survol: #dde1e8;
+  --sur-accent: var(--acc-ink);
+  --acc-anneau: var(--acc);
+  --ia: #e6cf97;
+  --ia-lueur: 0 0 0 1px rgb(230 207 151 / 0.35), 0 0 22px rgb(230 207 151 / 0.22);
+  --focus: var(--acc);
+  --fond:
+    radial-gradient(70% 45% at 50% 108%, rgb(var(--teinte) / 0.16) 0%, transparent 70%),
+    radial-gradient(1px 1px at 1px 1px, rgb(255 255 255 / 0.07) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, #0c0e13 0%, #07080b 55%, #0a0b0f 100%);
+  --fond-uni: #07080b;
+  --verre-dessus: rgb(24 26 33 / 0.97);
+  --verre-dessus-reflet: none;
+  --texte-2-dessus: rgb(236 238 245 / 0.86);
+  --texte-discret-dessus: rgb(226 230 240 / 0.7);
+  --survol-dessus: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    --shell: #15171d;
+    --shell-2: #1c1f27;
+    --shell-3: #252934;
+    --line: rgb(255 255 255 / 0.07);
+    --line-2: rgb(255 255 255 / 0.13);
+    --cle-ombre: #0a0b0e;
+    --texte: #f3f4f7;
+    --texte-2: rgb(236 238 245 / 0.74);
+    --texte-discret: rgb(226 230 240 / 0.5);
+    --verre: var(--shell);
+    --verre-fort: var(--shell-2);
+    --verre-fin: rgb(255 255 255 / 0.03);
+    --verre-creux: #0e1015;
+    --verre-bord: var(--line-2);
+    --verre-bord-ombre: transparent;
+    --lisere: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+    --reflet: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --ombre: 0 14px 34px rgb(0 0 0 / 0.45);
+    --ombre-flottante: 0 30px 80px rgb(0 0 0 / 0.65), 0 6px 18px rgb(0 0 0 / 0.4);
+    --ombre-creux: inset 0 2px 6px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    --survol: rgb(255 255 255 / 0.05);
+    --accent: var(--acc);
+    --accent-survol: #dde1e8;
+    --sur-accent: var(--acc-ink);
+    --acc-anneau: var(--acc);
+    --ia: #e6cf97;
+    --ia-lueur: 0 0 0 1px rgb(230 207 151 / 0.35), 0 0 22px rgb(230 207 151 / 0.22);
+    --focus: var(--acc);
+    --fond:
+      radial-gradient(70% 45% at 50% 108%, rgb(var(--teinte) / 0.16) 0%, transparent 70%),
+      radial-gradient(1px 1px at 1px 1px, rgb(255 255 255 / 0.07) 1px, transparent 0) 0 0 / 22px 22px,
+      linear-gradient(180deg, #0c0e13 0%, #07080b 55%, #0a0b0f 100%);
+    --fond-uni: #07080b;
+    --verre-dessus: rgb(24 26 33 / 0.97);
+    --verre-dessus-reflet: none;
+    --texte-2-dessus: rgb(236 238 245 / 0.86);
+    --texte-discret-dessus: rgb(226 230 240 / 0.7);
+    --survol-dessus: rgb(255 255 255 / 0.07);
+    color-scheme: dark;
+  }
+}
+
+body {
+  background: var(--fond);
+  background-color: var(--fond-uni);
+}
+::selection {
+  background: var(--acc-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(127 132 145 / 0.35) padding-box;
+  border-radius: 99px;
+}
+
+/* ---------- Matériau : coques mates, liseré fin, reflet en haut ---------- */
+.verre,
+.verre-fort {
+  backdrop-filter: none;
+  background: linear-gradient(180deg, var(--shell-2), var(--shell));
+  box-shadow: var(--reflet), var(--ombre);
+}
+.verre-fort {
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: var(--reflet), var(--ombre-flottante);
+}
+
+/* ---------- Focus façon console : l'élément choisi grossit, liseré et halo de la couleur de l'app ---------- */
+:focus-visible {
+  outline: 2px solid var(--acc-anneau);
+  outline-offset: 2px;
+}
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--acc-anneau);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--acc-soft), 0 0 22px var(--acc-soft);
+}
+button:focus-visible:not(.onglet):not(.onglet-ligne),
+[role='button']:focus-visible {
+  transform: scale(1.04);
+}
+.tuile:focus-visible,
+.carte-choix:focus-visible {
+  transform: translateY(-3px) scale(1.06);
+}
+
+/* ---------- Keycaps : raccourcis clavier / manette ---------- */
+kbd,
+.touche {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  font: 800 10px/1 var(--police);
+  letter-spacing: 0.04em;
+  color: var(--texte-2);
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 0 var(--cle-ombre);
+}
+.touche {
+  margin: 0;
+}
+.touche.ronde {
+  width: 22px;
+  padding: 0;
+  border-radius: 50%;
+}
+.touche.a {
+  background: var(--accent);
+  color: var(--sur-accent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 40%, #000);
+}
+
+/* ---------- Boutons : des touches en relief qui s'enfoncent ---------- */
+.bouton-principal,
+.bouton-verre {
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: transform 110ms var(--ease), filter 150ms, box-shadow 110ms;
+}
+.bouton-verre {
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: var(--reflet), 0 3px 0 var(--cle-ombre);
+}
+.bouton-verre:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  filter: brightness(1.12);
+}
+.bouton-principal {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--sur-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 3px 0 color-mix(in srgb, var(--accent) 45%, #000),
+    0 10px 30px var(--acc-soft);
+}
+.bouton-principal:hover:not(:disabled) {
+  background: var(--accent-survol);
+  filter: none;
+}
+.bouton-principal:active:not(:disabled),
+.bouton-verre:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--reflet), 0 1px 0 var(--cle-ombre);
+}
+.bouton-principal:disabled,
+.bouton-verre:disabled {
+  opacity: 0.4;
+}
+
+/* boutons ronds du cadre → touches carrées arrondies */
+.bouton-icone {
+  border-radius: 12px;
+  transition: transform 110ms var(--ease), background 150ms, color 150ms, opacity 150ms;
+}
+.bouton-icone:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+.bouton-icone.enfonce {
+  background: var(--accent);
+  color: var(--sur-accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 0 color-mix(in srgb, var(--accent) 45%, #000), 0 0 18px var(--acc-soft);
+}
+
+/* ---------- Barre de titre : la marque façon console ---------- */
+.coque {
+  padding: 2px 12px 12px;
+}
+.barre-titre {
+  height: 54px;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(165deg, var(--shell-3), var(--shell));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px var(--line-2), 0 3px 0 var(--cle-ombre);
+  position: relative;
+}
+.logo::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0 2px var(--fond-uni), 0 0 10px var(--acc-glow);
+}
+.logo-7 {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--texte);
+}
+.bouton-fenetre {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--texte-2);
+  transition: background 150ms, color 150ms, transform 110ms var(--ease);
+}
+.bouton-fenetre:hover {
+  background: var(--shell-3);
+  color: var(--texte);
+}
+.bouton-fenetre.fermer:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------- Onglets du haut : un rail de touches, l'actif souligné de la couleur de l'app ---------- */
+.onglets-haut {
+  border-radius: 14px;
+  background: var(--verre-fin);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.onglets-haut::before {
+  display: none;
+}
+.onglet {
+  border-radius: 10px;
+  color: var(--texte-discret);
+  font-weight: 700;
+  transition: background 150ms, color 150ms, opacity 150ms;
+}
+.onglet:hover {
+  color: var(--texte);
+  background: var(--survol);
+}
+.onglet.actif {
+  color: var(--texte);
+  background: var(--shell-3);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.onglet.actif::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc-anneau);
+  box-shadow: 0 0 8px var(--acc-glow);
+  pointer-events: none;
+}
+.onglet-fermer {
+  border-radius: 7px;
+}
+.nouvel-onglet,
+.barre-titre .bouton-ranger {
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: var(--reflet), 0 3px 0 var(--cle-ombre);
+}
+
+/* ---------- Barre d'outils : touches, adresse « creusée » ---------- */
+.barre-outils > .bouton-icone,
+.barre-outils > button.bouton-icone,
+.barre-outils .ancre-menu > .bouton-icone {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  box-shadow: var(--reflet), 0 3px 0 var(--cle-ombre);
+}
+.barre-outils > .bouton-icone:hover:not(:disabled),
+.barre-outils .ancre-menu > .bouton-icone:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--shell-3), var(--shell-2));
+  filter: brightness(1.15);
+}
+.barre-outils > .bouton-icone:disabled {
+  box-shadow: none;
+  opacity: 0.35;
+}
+.barre-outils > .bouton-icone.enfonce,
+.barre-outils .ancre-menu > .bouton-icone.enfonce {
+  background: var(--accent);
+  color: var(--sur-accent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 0 color-mix(in srgb, var(--accent) 45%, #000), 0 0 20px var(--acc-soft);
+}
+.barre-outils > .bouton-ia {
+  color: var(--ia);
+  box-shadow: var(--reflet), 0 3px 0 var(--cle-ombre), 0 0 0 1px rgb(230 207 151 / 0.3);
+}
+.barre-adresse {
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--verre-creux);
+  box-shadow: var(--ombre-creux);
+  font-weight: 600;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.barre-adresse::before {
+  display: none;
+}
+.barre-adresse:focus-within {
+  background: var(--verre-creux);
+  border-color: var(--acc-anneau);
+  box-shadow: var(--ombre-creux), 0 0 0 4px var(--acc-soft);
+}
+
+/* ---------- Barre latérale : panneau de coque, sélection = liseré + halo ---------- */
+.barre-laterale-contenu {
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, var(--shell-2), var(--shell));
+  box-shadow: var(--reflet), 0 0 0 1px var(--line), var(--ombre);
+}
+.barre-laterale-contenu::before {
+  display: none;
+}
+.titre-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 10px/1 var(--police);
+  letter-spacing: 0.2em;
+  color: var(--texte-discret);
+}
+.onglet-ligne {
+  border-radius: 10px;
+}
+.onglet-ligne.actif {
+  background: var(--shell-3);
+  color: var(--texte);
+  box-shadow: inset 3px 0 0 var(--acc-anneau), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.onglet-ligne.actif::after {
+  display: none;
+}
+.ligne-nouvel-onglet {
+  border-radius: 10px;
+  font-weight: 700;
+}
+.depot-vide {
+  border-radius: 14px;
+  border-color: var(--line-2);
+}
+
+/* ---------- Zone de page ---------- */
+.volet {
+  border-radius: var(--rayon-fenetre);
+}
+.zone-page.partagee .volet.actif {
+  box-shadow: 0 0 0 2px var(--acc-anneau), 0 0 24px var(--acc-soft);
+}
+.progression {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--acc), transparent);
+  box-shadow: 0 0 10px var(--acc-glow);
+}
+
+/* ---------- Champs, interrupteurs, segments, puces ---------- */
+.champ {
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--verre-creux);
+  box-shadow: var(--ombre-creux);
+  font-weight: 600;
+}
+.champ:focus {
+  border-color: var(--acc-anneau);
+  box-shadow: var(--ombre-creux), 0 0 0 4px var(--acc-soft);
+}
+textarea.champ {
+  border-radius: 14px;
+}
+.interrupteur {
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+}
+.interrupteur.actif {
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--acc-soft);
+}
+.segments {
+  border-radius: 14px;
+  background: var(--verre-fin);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.segments button {
+  position: relative;
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--texte-discret);
+}
+.segments button:hover {
+  color: var(--texte);
+}
+.segments button.actif {
+  color: var(--texte);
+  background: var(--shell-3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.segments button.actif::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc-anneau);
+  box-shadow: 0 0 8px var(--acc-glow);
+}
+.chip {
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--verre-fin);
+  font-weight: 700;
+}
+.chip.actif {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+.carte-choix {
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--shell-2), var(--shell));
+  transition: transform 300ms var(--spring), border-color 150ms, box-shadow 200ms;
+}
+.carte-choix:hover {
+  transform: translateY(-2px);
+}
+.carte-choix.actif {
+  border-color: var(--acc-anneau);
+  box-shadow: 0 0 0 1px var(--acc-anneau), 0 0 26px var(--acc-soft);
+}
+.pastille.actif {
+  box-shadow: 0 0 0 2px var(--fond-uni), 0 0 0 4px var(--acc-anneau);
+}
+.pastille[data-teinte='argent'] {
+  background: linear-gradient(145deg, #eef0f4, #c9ced8 55%, #8e96a6);
+}
+
+/* ---------- Titres : Anton, majuscules espacées ---------- */
+.page-interne h1,
+.salutation,
+.accueil-carte h1,
+.accueil-carte h2 {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.page-interne h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 40px;
+  line-height: 1;
+  margin: 6px 0 8px;
+  animation: monter 350ms var(--ease);
+}
+.page-interne h1::before {
+  content: '';
+  width: 26px;
+  height: 3px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--acc-anneau);
+  box-shadow: 0 0 10px var(--acc-glow);
+}
+.bloc h2 {
+  font-family: var(--police);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--texte-discret);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bloc h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.meteo-temperature,
+.valeur-tache {
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+.titre-tache,
+.entete-widget {
+  font-family: var(--police);
+  font-weight: 800;
+}
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Pages internes : cartes de coque, apparition en glissé + fondu ---------- */
+.page-interne {
+  animation: ecran 320ms var(--ease);
+}
+@keyframes ecran {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.bloc {
+  border-radius: var(--rayon);
+  padding: 20px 22px;
+}
+.ligne-liste {
+  border-radius: 12px;
+}
+.message-erreur {
+  border-radius: 14px;
+  border-color: rgb(255 95 87 / 0.45);
+  background: rgb(255 95 87 / 0.12);
+}
+.pastille-non-lus,
+.compteur-bloques {
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 800;
+}
+
+/* ---------- Nouvel onglet : la scène de la console ---------- */
+.nouvel-onglet-page {
+  gap: 16px;
+}
+.orbe {
+  width: 74px;
+  height: 74px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, #2a2e38 0%, #181a21 50%, #101217 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 8px rgb(255 255 255 / 0.025), 0 0 46px var(--acc-soft), 0 18px 34px rgb(0 0 0 / 0.45);
+  position: relative;
+  animation: orbe-console 5s ease-in-out infinite;
+}
+.orbe:not(.orbe-prive)::before {
+  content: '7';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 38px/1 var(--police-titre);
+  color: #f3f4f7;
+}
+.orbe:not(.orbe-prive)::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+}
+@keyframes orbe-console {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.salutation {
+  font-size: 64px;
+  line-height: 0.95;
+  margin-top: 8px;
+  animation: monter 350ms var(--ease);
+}
+.sous-salutation {
+  font-weight: 600;
+  color: var(--texte-2);
+}
+.grande-recherche {
+  height: 60px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--verre-creux);
+  box-shadow: var(--ombre-creux), 0 18px 40px rgb(0 0 0 / 0.25);
+  font-weight: 600;
+}
+.grande-recherche::before {
+  display: none;
+}
+.grande-recherche:focus-within {
+  border-color: var(--acc-anneau);
+  box-shadow: var(--ombre-creux), 0 0 0 4px var(--acc-soft), 0 18px 40px rgb(0 0 0 / 0.25);
+}
+.tuile {
+  transition: transform 300ms var(--spring);
+}
+.tuile:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+.tuile-icone {
+  border-radius: 18px;
+  background: linear-gradient(165deg, var(--shell-3), var(--shell));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px var(--line), 0 10px 22px rgb(0 0 0 / 0.35);
+}
+.tuile:hover .tuile-icone,
+.tuile:focus-visible .tuile-icone {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 2px var(--acc-anneau), 0 0 26px var(--acc-soft), 0 10px 22px rgb(0 0 0 / 0.35);
+}
+.tuile:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.tuile-titre {
+  font-weight: 700;
+}
+
+/* rangée de touches (raccourcis) sous la recherche */
+.touches-console {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  color: var(--texte-discret);
+  font-size: 12px;
+  font-weight: 700;
+  animation: monter 450ms var(--ease);
+}
+.touches-console > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Écran d'accueil : la fiche de la console ---------- */
+.accueil {
+  background: rgb(4 5 7 / 0.72);
+  backdrop-filter: blur(8px);
+}
+:root[data-theme='clair'] .accueil {
+  background: rgb(220 223 230 / 0.7);
+}
+.accueil-carte {
+  border-radius: 24px;
+  border: 1px solid var(--line-2);
+  animation: pop 300ms var(--ease);
+}
+.accueil-carte::before {
+  display: none;
+}
+.accueil-carte::after {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc-anneau);
+  box-shadow: 0 0 18px var(--acc-glow);
+}
+.accueil-carte h1 {
+  font-size: 40px;
+  line-height: 1;
+}
+.accueil-carte h2 {
+  font-size: 28px;
+  line-height: 1.05;
+}
+.accueil-carte .logo.grand {
+  border-radius: 22px;
+}
+.accueil-carte .logo.grand .logo-7 {
+  font-size: 40px;
+}
+.points-etapes span {
+  border-radius: 99px;
+}
+.points-etapes span.actif {
+  background: var(--acc-anneau);
+  box-shadow: 0 0 8px var(--acc-glow);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* ---------- Menus posés sur la page : fiche opaque, liseré en haut ---------- */
+.menu-verre {
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+}
+
+/* ---------- Voyants ---------- */
+.etat-connexion.connecte {
+  color: var(--ok);
+  background: rgb(75 227 143 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(75 227 143 / 0.35);
+}
+:root[data-theme='clair'] .etat-connexion.connecte {
+  color: #17864a;
+}
+
+/* ---------- Manette : rangée d'aide qui apparaît quand une manette est branchée ---------- */
+.aide-manette {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--verre-dessus);
+  box-shadow: var(--ombre-flottante);
+  color: var(--texte-2);
+  font-size: 12px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  animation: aide-manette 260ms var(--ease);
+  pointer-events: none;
+}
+.aide-manette > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+@keyframes aide-manette {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+  button:focus-visible,
+  .tuile:hover,
+  .tuile:focus-visible,
+  .carte-choix:focus-visible {
+    transform: none !important;
+  }
+}
+.touches-console kbd {
+  margin: 0;
+}

@@ -93,6 +93,24 @@ export function NouvelOnglet({ onglet, demanderIA }: { onglet: EtatOnglet; deman
         />
         {(mode === 'recherche' || mode === 'ia') && <ChoixRechercheIA mode={mode} changer={setForce} />}
       </form>
+      <div className="touches-console" aria-hidden>
+        <span>
+          <kbd>Ctrl</kbd>
+          <kbd>T</kbd> Nouvel onglet
+        </span>
+        <span>
+          <kbd>Ctrl</kbd>
+          <kbd>L</kbd> Adresse
+        </span>
+        <span>
+          <kbd>Ctrl</kbd>
+          <kbd>Espace</kbd> IA
+        </span>
+        <span>
+          <kbd>Ctrl</kbd>
+          <kbd>B</kbd> Prioritaires
+        </span>
+      </div>
       {tuiles.length > 0 && !onglet.prive && (
         <div className="tuiles">
           {tuiles.map((t, i) => (

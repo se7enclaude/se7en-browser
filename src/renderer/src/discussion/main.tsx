@@ -7,6 +7,7 @@ import type { Ami, CibleSocial, GroupeSocial, ProfilSocial } from '../../../shar
 import { Conversation } from '../composants/PageAmis'
 import { useAttributsTheme, useInfosApp, useReglages } from '../useReglages'
 import '../theme/glass.css'
+import '../theme/console.css'
 
 const ETAT_VIDE: EtatOnglets = { onglets: [], actifId: null, split: null, groupes: [], sessions: [], sessionActive: '' }
 

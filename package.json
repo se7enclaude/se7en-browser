@@ -1,8 +1,8 @@
 {
   "name": "se7en-browser",
   "productName": "se7en Browser",
-  "version": "1.9.3",
-  "description": "se7en Browser : un navigateur Liquid Glass avec IA locale (Ollama).",
+  "version": "1.10.0",
+  "description": "se7en Browser : un navigateur façon console avec IA locale (Ollama).",
   "main": "out/main/index.js",
   "private": true,
   "author": "se7en",

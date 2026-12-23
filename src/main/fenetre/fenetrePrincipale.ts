@@ -35,7 +35,7 @@ export function creerFenetrePrincipale(): BrowserWindow {
   // Fond opaque, de la couleur du fond ambiant : l'interface peint déjà son propre « verre » partout.
   // Pas de matière native de Windows (acrylique ou Mica) : elle ne se voyait pas, mais laissait passer
   // des traits clairs (bords des fenêtres derrière) sous le flou du panneau IA.
-  const couleurFond = (): string => (nativeTheme.shouldUseDarkColors ? '#2a2928' : '#e8e5de')
+  const couleurFond = (): string => (nativeTheme.shouldUseDarkColors ? '#07080b' : '#e6e8ec')
   const fenetre = new BrowserWindow({
     width: 1360,
     height: 860,

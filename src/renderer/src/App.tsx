@@ -29,6 +29,7 @@ import { ZonePage } from './composants/ZonePage'
 import { useGlisser } from './useGlisser'
 import { useApresFigeage } from './pagesFigees'
 import { useOnglets } from './useOnglets'
+import { useManette } from './useManette'
 import { useAttributsTheme, useInfosApp, useReglages } from './useReglages'
 
 export function App(): React.JSX.Element {
@@ -37,6 +38,7 @@ export function App(): React.JSX.Element {
   useAttributsTheme(reglages, infos)
   const { etat, actif } = useOnglets()
   const glisser = useGlisser()
+  const manette = useManette(etat)
   const ia = useOllama()
   const [iaOuverte, setIaOuverte] = useState(false)
   const [demande, setDemande] = useState<DemandeExterne | null>(null)
@@ -192,6 +194,20 @@ export function App(): React.JSX.Element {
         />
       )}
       {reglages && !reglages.accueilTermine && <Accueil reglages={reglages} modifier={modifier} />}
+      {manette && (
+        <div className="aide-manette" aria-hidden>
+          <span>
+            <span className="touche ronde a">A</span> Valider
+          </span>
+          <span>
+            <span className="touche ronde">B</span> Retour
+          </span>
+          <span>
+            <span className="touche">LB</span>
+            <span className="touche">RB</span> Onglets
+          </span>
+        </div>
+      )}
     </div>
   )
 }

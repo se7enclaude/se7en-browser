@@ -1,11 +1,14 @@
 # se7en Browser
 
-Un navigateur web pour Windows au design « Liquid Glass », avec une IA qui tourne sur ton PC (Ollama + Qwen).
+Un navigateur web pour Windows au design « console » de la suite Seventh OS, avec une IA qui tourne sur ton PC (Ollama + Qwen).
 
-**Design** (maquette « Navigateur Liquid Glass ») : verre fumé posé sur un fond ambiant flou, liseré lumineux, pilules
-partout ; l'ivoire marque la sélection et l'action principale, le champagne tout ce qui vient de l'IA (orbe, étincelle).
-Polices Urbanist (titres) et Figtree (interface), embarquées. Thème sombre (fidèle à la maquette), clair (brume ivoire,
-sélection en graphite) ou auto ; la « couleur de l'ambiance » teinte le fond. Tout est dans `src/renderer/src/theme/glass.css`.
+**Design** (DA « console » commune aux apps Seventh OS, depuis la 1.10) : coque graphite mate posée sur une nuit à trame
+de points, éclairée par le bas dans la couleur de l'app (argent #C9CED8, ou la « couleur de l'ambiance » choisie) ;
+boutons « touches » en relief qui s'enfoncent, keycaps pour les raccourcis, focus qui grossit avec un liseré et un halo.
+Titres en Anton majuscules, interface en Manrope (polices embarquées). Thème sombre (la console), clair (version argent)
+ou auto. Les flèches du clavier passent d'un bouton à l'autre ; à la manette : croix / stick pour se déplacer,
+A valider, B retour, LB / RB onglet précédent / suivant. Jetons et composants : `src/renderer/src/theme/console.css`,
+posé sur `glass.css` (mise en page). Plus aucun flou d'arrière-plan sur le cadre : tout reste fluide.
 Il fait partie de la suite se7en et s'installe depuis **Seventh OS**.
 
 > En construction : étapes 1 à 8b terminées. Voir « Avancement » plus bas.

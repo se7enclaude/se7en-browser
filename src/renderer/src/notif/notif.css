@@ -180,3 +180,61 @@ body {
     transition: none !important;
   }
 }
+
+/* ---------- DA « console » (Seventh OS) : fiche de coque graphite, liseré de couleur à gauche ---------- */
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 200 800;
+  src: url('../theme/polices/Manrope-Variable.ttf') format('truetype');
+}
+:root {
+  --fond: linear-gradient(180deg, #ffffff, #f3f4f7);
+  --bord: rgb(16 18 24 / 0.14);
+  --texte: #14161b;
+  --discret: rgb(20 22 27 / 0.56);
+  --avatar: #2a2e38;
+  --avatar-texte: #f3f4f7;
+  --acc: #2a2e38;
+  --lisere: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0));
+}
+:root[data-theme='sombre'] {
+  --fond: linear-gradient(180deg, #20232c, #16181f);
+  --bord: rgb(255 255 255 / 0.13);
+  --texte: #f3f4f7;
+  --discret: rgb(226 230 240 / 0.55);
+  --avatar: #c9ced8;
+  --avatar-texte: #0b0c10;
+  --acc: #c9ced8;
+  --ombre: 0 18px 40px rgb(0 0 0 / 0.55);
+  --lisere: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0));
+}
+html,
+body {
+  font-family: 'Manrope', system-ui, sans-serif;
+}
+.carte {
+  border-radius: 14px;
+  padding-left: 18px;
+  overflow: hidden;
+  animation: entree 300ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.carte::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--acc);
+}
+.avatar {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+}
+.ligne-haut strong {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+}
+.fermer {
+  border-radius: 7px;
+}
